@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "alisha_birthday/index.html"
+        ],
+        "createdAt": "2026-12-08T12:23:35.781Z",
+        "reason": "Claude: the glow is on the birthday-candle flames, a literal light source, not a UI accent"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T12:37:51.603Z",
+        "reason": "Claude: .scroll-hint 'nudge' is a 6px vertical bob on a scroll cue, not a horizontal marquee loop"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T12:37:51.616Z",
+        "reason": "Claude: the glow is on the birthday-candle flames, a literal light source, not a UI accent"
+      }
+    ]
+  }
+}
