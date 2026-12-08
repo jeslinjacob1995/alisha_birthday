@@ -29,8 +29,12 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
-  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  body { overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
   section { position: relative; padding: 96px 24px; }
+  button, a, .gift, .candle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .gift, .candle, .play { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .wrap { max-width: 1120px; margin: 0 auto; }
   h2 {
     font-family: var(--display);
@@ -44,6 +48,7 @@
   /* ---------- HERO ---------- */
   .hero {
     min-height: 100vh;
+    min-height: 100svh;
     display: grid;
     align-items: center;
     padding-top: 48px;
@@ -69,6 +74,7 @@
     letter-spacing: -.01em;
   }
   .title .line { display: block; }
+  .title .word { display: inline-block; white-space: nowrap; }
   .title .ch {
     display: inline-block;
     animation: bob 2.6s ease-in-out infinite;
@@ -108,9 +114,10 @@
     text-decoration: none;
     display: inline-block;
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #d99a12; }
+  @media (hover: hover) { .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #d99a12; } }
   .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d99a12; }
-  .btn.alt { background: #fff; box-shadow: 0 6px 0 #f0d0dc; margin-left: 10px; }
+  .btn.alt { background: #fff; box-shadow: 0 6px 0 #f0d0dc; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; }
 
   .portrait {
     position: relative;
@@ -214,6 +221,7 @@
     100% { transform: translate(-10px, -125vh) rotate(-4deg); }
   }
   .scroll-hint {
+    white-space: nowrap;
     position: absolute;
     bottom: 26px; left: 50%;
     transform: translateX(-50%);
@@ -277,6 +285,7 @@
     transform: translateX(-50%);
     display: flex; gap: 22px;
   }
+  .candle::after { content: ""; position: absolute; inset: -46px -10px -6px; }
   .candle {
     position: relative;
     width: 14px; height: 58px;
@@ -338,7 +347,7 @@
     transform: rotate(var(--r));
     transition: transform .25s ease;
   }
-  .card:hover { transform: rotate(0) translateY(-6px); }
+  @media (hover: hover) { .card:hover { transform: rotate(0) translateY(-6px); } }
   .card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .card .head svg { width: 28px; height: 28px; flex: none; }
   .card h3 { font-family: var(--display); font-size: 1.45rem; }
@@ -350,7 +359,7 @@
       radial-gradient(50% 60% at 50% 40%, #ffe9a8 0%, transparent 70%),
       var(--cream);
   }
-  .gift-stage { display: grid; place-items: center; gap: 30px; }
+  .gift-stage { display: grid; place-items: center; gap: 30px; padding-top: 44px; }
   .gift {
     position: relative;
     width: 220px; height: 220px;
@@ -441,8 +450,11 @@
   .vault {
     position: fixed; inset: 0; z-index: 40;
     display: grid; place-items: center;
+    grid-template-columns: minmax(0, 1fr);
     padding: 72px 20px 32px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background:
       radial-gradient(60% 50% at 15% 10%, #5a2d6e 0%, transparent 70%),
       radial-gradient(50% 50% at 90% 95%, #4a2160 0%, transparent 70%),
@@ -462,6 +474,7 @@
   .vault-close:hover { background: rgba(255, 240, 244, .22); }
   .vault-card {
     width: min(100%, 460px);
+    min-width: 0;
     background: var(--cream);
     border-radius: 28px;
     padding: 34px 28px 30px;
@@ -500,7 +513,7 @@
   .vault-error { color: #c62f45; font-weight: 800; min-height: 1.6em; text-align: center; margin: 10px 0 6px; }
   .vault form .btn { width: 100%; }
 
-  .tracks { list-style: none; display: grid; gap: 12px; }
+  .tracks { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .track {
     display: flex; align-items: center; gap: 14px;
     background: #fff;
@@ -540,13 +553,41 @@
   .rise.in { opacity: 1; transform: none; }
 
   @media (max-width: 860px) {
-    .hero .wrap { grid-template-columns: 1fr; text-align: center; }
+    .hero .wrap { grid-template-columns: 1fr; text-align: center; gap: 20px; }
     .hero p.sub { margin-left: auto; margin-right: auto; }
-    .portrait { width: min(88%, 380px); order: -1; }
-    .sticker.s1 { left: 0; }
-    .sticker.s2 { right: 0; }
-    .btn.alt { margin-left: 0; margin-top: 12px; }
-    .cake { transform: scale(.85); }
+    .portrait { width: min(80%, 360px, 40svh); order: -1; }
+    .sticker.s1 { left: -2%; }
+    .sticker.s2 { right: -2%; }
+    .cta { justify-content: center; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 64px 18px; }
+    .hero { padding-top: 28px; padding-bottom: 84px; }
+    .title { font-size: clamp(2.5rem, 13.5vw, 3.6rem); }
+    .title .name .ch { -webkit-text-stroke-width: 3px; text-shadow: 0 5px 0 var(--plum); }
+    .hero p.sub { font-size: 1.08rem; margin: 18px auto 26px; }
+    .sticker { font-size: .9rem; padding: 8px 12px; }
+    .btn { font-size: 1.05rem; padding: 14px 24px; }
+    .lead { font-size: 1.05rem; margin-bottom: 34px; }
+    .cards { gap: 20px; }
+    .card { padding: 24px 22px; }
+    .cake { transform: scale(.8); transform-origin: 50% 100%; margin-top: 0; }
+    .gift { width: 190px; height: 200px; }
+    .gift.open .lid { transform: translate(56px, -34px) rotate(26deg); }
+    .reveal { padding: 28px 22px; border-radius: 24px; }
+    .reveal h3 { font-size: 1.7rem; }
+    .reveal p { font-size: 1.05rem; }
+    .vault { padding: 68px 14px 24px; }
+    .vault-card { padding: 28px 20px 24px; border-radius: 24px; }
+    .track { gap: 12px; padding: 12px; }
+  }
+  @media (max-width: 600px) and (max-height: 700px) {
+    .portrait { width: min(80%, 34svh); }
+    .hero { padding-top: 18px; }
+  }
+  @media (max-width: 360px) {
+    .cake { transform: scale(.72); }
+    .cta .btn { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -575,8 +616,10 @@
         <span class="line name" data-split>Alisha!</span>
       </h1>
       <p class="sub">Another trip around the sun, and you made every bit of it brighter. Today is all about you.</p>
-      <a class="btn" href="#cake">Make a wish</a>
-      <button class="btn alt" id="pop">Pop confetti</button>
+      <div class="cta">
+        <a class="btn" href="#cake">Make a wish</a>
+        <button class="btn alt" id="pop">Pop confetti</button>
+      </div>
     </div>
 
     <div class="portrait" id="portrait">
@@ -584,7 +627,7 @@
       <div class="blob"></div>
       <div class="tilt" id="tilt">
         <!-- Drop Alisha's 3D render in assets/alisha.png. Until then the placeholder shows. -->
-        <img src="assets/alisha.png" alt="Alisha"
+        <img src="assets/alisha.webp" alt="Alisha"
              onerror="this.onerror=null; this.src='assets/placeholder.svg'">
         <span class="sticker s1">Birthday girl</span>
         <span class="sticker s2">Level up!</span>
@@ -685,7 +728,7 @@
           <input id="vPass" type="password" inputmode="numeric">
         </label>
         <div class="hints">
-          <p><b>Username hint:</b> the name of your best friend</p>
+          <p><b>Username hint:</b> your best friend’s nickname</p>
           <p><b>Password hint:</b> his birthday (DDMMYYYY)</p>
         </div>
         <p class="vault-error" id="vaultError" aria-live="assertive"></p>
@@ -706,16 +749,22 @@
   // ---- Split title letters for the bounce ----
   let idx = 0;
   document.querySelectorAll('[data-split]').forEach(el => {
-    const text = el.textContent;
+    const words = el.textContent.split(' ');
     el.textContent = '';
-    for (const c of text) {
-      const s = document.createElement('span');
-      s.className = 'ch';
-      s.style.setProperty('--i', idx++);
-      s.textContent = c === ' ' ? ' ' : c;
-      s.setAttribute('aria-hidden', 'true');
-      el.appendChild(s);
-    }
+    words.forEach((w, wi) => {
+      const word = document.createElement('span');
+      word.className = 'word';
+      word.setAttribute('aria-hidden', 'true');
+      for (const c of w) {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--i', idx++);
+        s.textContent = c;
+        word.appendChild(s);
+      }
+      el.appendChild(word);
+      if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
   });
 
   // ---- Confetti ----
@@ -736,6 +785,7 @@
 
   function burst(x = innerWidth / 2, y = innerHeight / 3, count = 160) {
     if (reduce) return;
+    if (innerWidth < 600) count = Math.round(count * .6);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = 4 + Math.random() * 9;
@@ -821,7 +871,7 @@
   // ======== SECRET SETTINGS: edit these ========
   // Username is not case-sensitive. Password is digits only (DDMMYYYY);
   // slashes, dashes or spaces typed by Alisha are ignored.
-  const SECRET_USERNAME = 'Jeslin';
+  const SECRET_USERNAME = 'Jess';
   const SECRET_PASSWORD = '15011995';
   // Put audio files in assets/audio/ (mp3, m4a or wav) and list them here.
   const TRACKS = [
@@ -891,7 +941,7 @@
       burst(innerWidth / 2, innerHeight / 3, 200);
       setTimeout(() => vaultMusic.querySelector('.play').focus(), 60);
     } else {
-      vaultError.textContent = !userOk ? 'Hmm, that’s not the name. Try again!' : 'Close! But that’s not the date.';
+      vaultError.textContent = !userOk ? 'Hmm, that’s not the nickname. Try again!' : 'Close! But that’s not the date.';
       vPass.value = '';
       vaultCard.classList.remove('shake');
       void vaultCard.offsetWidth;
