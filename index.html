@@ -34,7 +34,7 @@
   @supports (overflow: clip) { html, body { overflow-x: clip; } }
   section { position: relative; padding: 96px 24px; }
   button, a, .gift, .candle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .gift, .candle, .play { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .gift, .candle, .ctl, .deck { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .wrap { max-width: 1120px; margin: 0 auto; }
   h2 {
     font-family: var(--display);
@@ -513,40 +513,184 @@
   .vault-error { color: #c62f45; font-weight: 800; min-height: 1.6em; text-align: center; margin: 10px 0 6px; }
   .vault form .btn { width: 100%; }
 
-  .tracks { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .track {
-    display: flex; align-items: center; gap: 14px;
-    background: #fff;
+  /* ---------- CASSETTE PLAYER ---------- */
+  .deck { position: relative; width: min(100%, 360px); margin: 6px auto 20px; }
+  .cassette {
+    position: relative;
+    aspect-ratio: 8 / 5;
     border-radius: 18px;
-    padding: 14px;
-    box-shadow: 0 4px 0 #f0d0dc;
-    transition: box-shadow .2s ease;
+    background: linear-gradient(165deg, #ff8a8a 0%, #ff6b6b 45%, #e2475a 100%);
+    box-shadow: 0 6px 0 #b8344a, 0 22px 34px rgba(59, 29, 74, .22);
   }
-  .track.active { box-shadow: 0 4px 0 var(--sun); }
-  .play {
-    flex: none;
-    width: 48px; height: 48px; border-radius: 50%;
-    border: 0; cursor: pointer;
-    background: var(--plum); color: var(--cream);
-    display: grid; place-items: center;
-    transition: background .2s ease, transform .15s ease;
+  .deck.playing .cassette { animation: groove 1.8s ease-in-out infinite; }
+  @keyframes groove {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-4px) rotate(-.8deg); }
   }
-  .play:active { transform: scale(.92); }
-  .track.active .play { background: var(--coral); }
-  .play svg { width: 18px; height: 18px; fill: currentColor; }
-  .meta { flex: 1; min-width: 0; }
-  .meta .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .meta .t { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
-  .meta .time { font-size: .8rem; color: var(--plum-soft); font-variant-numeric: tabular-nums; flex: none; }
-  .meta .n { font-size: .9rem; color: var(--plum-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar {
-    height: 6px; margin-top: 9px;
-    background: #f5e1ea;
-    border-radius: 99px;
+  .screw {
+    position: absolute;
+    width: 4.4%; aspect-ratio: 1;
+    border-radius: 50%;
+    background: #b8344a;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .35);
+  }
+  .screw::after {
+    content: ""; position: absolute;
+    left: 18%; right: 18%; top: 44%; height: 12%;
+    background: #7d1f31; transform: rotate(40deg);
+  }
+  .s-tl { top: 4%; left: 2.6%; } .s-tr { top: 4%; right: 2.6%; }
+  .s-bl { bottom: 5%; left: 2.6%; } .s-br { bottom: 5%; right: 2.6%; }
+  .cas-label {
+    position: absolute; left: 7%; right: 7%; top: 8%; height: 64%;
+    background: var(--cream);
+    border-radius: 10px;
     overflow: hidden;
-    cursor: pointer;
   }
-  .bar span { display: block; height: 100%; width: 0; background: var(--coral); border-radius: 99px; }
+  .cas-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4.5% 5% 0;
+    min-width: 0;
+  }
+  .cas-side {
+    flex: none;
+    font-family: var(--display); font-weight: 700; font-size: .78rem;
+    background: var(--plum); color: var(--cream);
+    border-radius: 6px; padding: 1px 7px;
+  }
+  .cas-title {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(.95rem, 4.2vw, 1.15rem);
+    color: var(--plum);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 2px solid #f3c6d4;
+    flex: 1; min-width: 0;
+  }
+  .cas-window {
+    position: absolute; left: 13%; right: 13%; bottom: 9%; height: 50%;
+    background: #2a1236;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 7%;
+  }
+  .reel {
+    position: relative;
+    height: 82%; aspect-ratio: 1;
+    display: grid; place-items: center;
+  }
+  .tape {
+    position: absolute; left: 50%; top: 50%;
+    width: 150%; aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #8a5a44 0 55%, #6b4636 56% 100%);
+    transition: width .25s linear;
+  }
+  .hub {
+    position: relative;
+    width: 72%; height: 72%;
+    animation: spin 2s linear infinite;
+    animation-play-state: paused;
+  }
+  .deck.playing .hub { animation-play-state: running; }
+  .tape-line {
+    position: absolute; left: 30%; right: 30%; bottom: 14%;
+    height: 3px; border-radius: 2px;
+    background: #6b4636;
+  }
+  .cas-foot {
+    position: absolute; left: 24%; right: 24%; bottom: 0; height: 19%;
+    background:
+      radial-gradient(circle at 22% 55%, #7d1f31 0 9%, transparent 10%),
+      radial-gradient(circle at 78% 55%, #7d1f31 0 9%, transparent 10%),
+      #d9405a;
+    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+    border-radius: 0 0 14px 14px;
+  }
+  .notes { position: absolute; inset: 0; pointer-events: none; }
+  .notes span {
+    position: absolute; top: 6%;
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--plum);
+    opacity: 0;
+  }
+  .notes span:nth-child(1) { left: -2%; }
+  .notes span:nth-child(2) { right: 0; color: var(--coral); }
+  .notes span:nth-child(3) { left: 46%; color: #7c5ce0; }
+  .deck.playing .notes span { animation: note 2.6s ease-out infinite; }
+  .deck.playing .notes span:nth-child(2) { animation-delay: .9s; }
+  .deck.playing .notes span:nth-child(3) { animation-delay: 1.7s; }
+  @keyframes note {
+    0% { opacity: 0; transform: translateY(0) rotate(0); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-56px) rotate(-14deg); }
+  }
+
+  .seek input {
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; height: 24px;
+    margin: 0; padding: 0;
+    border: 0; background: transparent;
+    cursor: pointer;
+    --p: 0%;
+  }
+  .seek input:focus { outline: none; }
+  .seek input::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 99px;
+    background: linear-gradient(to right, var(--coral) var(--p), #f2dbe4 var(--p));
+  }
+  .seek input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px; margin-top: -7px;
+    border-radius: 50%;
+    background: var(--plum);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(59, 29, 74, .3);
+  }
+  .seek input::-moz-range-track { height: 6px; border-radius: 99px; background: #f2dbe4; }
+  .seek input::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--coral); }
+  .seek input::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--plum); border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(59, 29, 74, .3);
+  }
+  .seek input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(59, 29, 74, .25); }
+  .times {
+    display: flex; justify-content: space-between;
+    font-size: .85rem; font-weight: 600;
+    color: var(--plum-soft);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(8px, 3vw, 16px);
+    margin-top: 14px;
+  }
+  .ctl {
+    flex: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 0; cursor: pointer;
+    background: #fff; color: var(--plum);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 0 #f0d0dc;
+    transition: transform .15s ease, background .2s ease, color .2s ease;
+  }
+  .ctl svg { width: 22px; height: 22px; }
+  .ctl:active { transform: translateY(2px) scale(.95); }
+  .ctl.big {
+    width: 70px; height: 70px;
+    background: var(--plum); color: var(--cream);
+    box-shadow: 0 5px 0 #1d0b26;
+  }
+  .ctl.big svg { width: 28px; height: 28px; }
+  .ctl[aria-pressed="true"] { background: var(--sun); color: var(--plum); box-shadow: 0 3px 0 #d99a12; }
+  .song-status {
+    text-align: center; min-height: 1.5em;
+    margin-top: 12px;
+    font-size: .92rem; color: var(--plum-soft);
+  }
 
   /* Reveal-on-scroll */
   .rise { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
@@ -579,7 +723,8 @@
     .reveal p { font-size: 1.05rem; }
     .vault { padding: 68px 14px 24px; }
     .vault-card { padding: 28px 20px 24px; border-radius: 24px; }
-    .track { gap: 12px; padding: 12px; }
+    .ctl { width: 42px; height: 42px; }
+    .ctl.big { width: 64px; height: 64px; }
   }
   @media (max-width: 600px) and (max-height: 700px) {
     .portrait { width: min(80%, 34svh); }
@@ -738,8 +883,46 @@
 
     <div id="vaultMusic" hidden>
       <h2>For your ears only</h2>
-      <p class="vault-sub">Press play and turn it up.</p>
-      <ol class="tracks" id="tracks"></ol>
+      <p class="vault-sub">A song picked just for you. Press play and turn it up.</p>
+
+      <div class="deck" id="deck">
+        <div class="notes" aria-hidden="true"><span>&#9834;</span><span>&#9835;</span><span>&#9834;</span></div>
+        <div class="cassette">
+          <span class="screw s-tl"></span><span class="screw s-tr"></span>
+          <span class="screw s-bl"></span><span class="screw s-br"></span>
+          <div class="cas-label">
+            <div class="cas-head"><span class="cas-side">A</span><span class="cas-title" id="songTitle"></span></div>
+            <div class="cas-window">
+              <div class="reel"><div class="tape" id="tapeL"></div><svg class="hub" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fffaf3"/><circle cx="20" cy="6.5" r="3.6" fill="#2a1236"/><circle cx="31.7" cy="26.8" r="3.6" fill="#2a1236"/><circle cx="8.3" cy="26.8" r="3.6" fill="#2a1236"/><circle cx="20" cy="20" r="6.5" fill="#2a1236"/><g fill="#fffaf3"><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6"/><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6" transform="rotate(120 20 20)"/><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6" transform="rotate(240 20 20)"/></g></svg></div>
+              <div class="tape-line"></div>
+              <div class="reel"><div class="tape" id="tapeR"></div><svg class="hub" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fffaf3"/><circle cx="20" cy="6.5" r="3.6" fill="#2a1236"/><circle cx="31.7" cy="26.8" r="3.6" fill="#2a1236"/><circle cx="8.3" cy="26.8" r="3.6" fill="#2a1236"/><circle cx="20" cy="20" r="6.5" fill="#2a1236"/><g fill="#fffaf3"><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6"/><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6" transform="rotate(120 20 20)"/><rect x="18.6" y="13" width="2.8" height="3.4" rx=".6" transform="rotate(240 20 20)"/></g></svg></div>
+            </div>
+          </div>
+          <div class="cas-foot"></div>
+        </div>
+      </div>
+
+      <div class="seek">
+        <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Song position">
+        <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" id="btnRestart" aria-label="Play from the start">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+        </button>
+        <button class="ctl" id="btnBack" aria-label="Back 10 seconds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/><text x="12.6" y="16" font-size="7.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Nunito, system-ui, sans-serif">10</text></svg>
+        </button>
+        <button class="ctl big" id="btnPlay" aria-label="Play"></button>
+        <button class="ctl" id="btnFwd" aria-label="Forward 10 seconds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/><text x="11.4" y="16" font-size="7.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Nunito, system-ui, sans-serif">10</text></svg>
+        </button>
+        <button class="ctl" id="btnLoop" aria-label="Repeat" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </div>
+      <p class="song-status" id="songStatus" aria-live="polite"></p>
     </div>
   </div>
 </div>
@@ -873,12 +1056,8 @@
   // slashes, dashes or spaces typed by Alisha are ignored.
   const SECRET_USERNAME = 'Jess';
   const SECRET_PASSWORD = '15011995';
-  // Put audio files in assets/audio/ (mp3, m4a or wav) and list them here.
-  const TRACKS = [
-    { title: 'Happy Birthday', note: 'A music-box version, just for you', src: 'assets/audio/track-1.wav' },
-    { title: 'Track two', note: 'Placeholder: swap in your song or voice note', src: 'assets/audio/track-2.wav' },
-    { title: 'Track three', note: 'Placeholder: swap in your song or voice note', src: 'assets/audio/track-3.wav' },
-  ];
+  // The song in the secret cassette player (file goes in assets/audio/).
+  const SONG = { title: 'For Alisha', note: 'A song just for you', src: 'assets/audio/my-song.mp3' };
   // ===============================================
 
   const gift = document.getElementById('gift-btn');
@@ -916,7 +1095,7 @@
   function openVault() {
     vault.hidden = false;
     document.body.classList.add('locked');
-    setTimeout(() => (unlocked ? vaultMusic.querySelector('.play') : vUser).focus(), 60);
+    setTimeout(() => (unlocked ? document.getElementById('btnPlay') : vUser).focus(), 60);
   }
   function closeVault() {
     vault.hidden = true;
@@ -939,7 +1118,7 @@
       void vaultCard.offsetWidth;
       vaultCard.style.animation = '';
       burst(innerWidth / 2, innerHeight / 3, 200);
-      setTimeout(() => vaultMusic.querySelector('.play').focus(), 60);
+      setTimeout(() => document.getElementById('btnPlay').focus(), 60);
     } else {
       vaultError.textContent = !userOk ? 'Hmm, that’s not the nickname. Try again!' : 'Close! But that’s not the date.';
       vPass.value = '';
@@ -950,72 +1129,123 @@
     }
   });
 
-  // ---- Playlist ----
+  // ---- Cassette player ----
   const player = document.getElementById('player');
-  const list = document.getElementById('tracks');
-  const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
-  const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+  const deck = document.getElementById('deck');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnLoop = document.getElementById('btnLoop');
+  const seek = document.getElementById('seek');
+  const tCur = document.getElementById('tCur');
+  const tDur = document.getElementById('tDur');
+  const tapeL = document.getElementById('tapeL');
+  const tapeR = document.getElementById('tapeR');
+  const songStatus = document.getElementById('songStatus');
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L9.5 3.94A1 1 0 0 0 8 4.8z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>';
   const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
-  let current = -1;
+  let seeking = false;
 
-  TRACKS.forEach((tr, i) => {
-    const li = document.createElement('li');
-    li.className = 'track';
-    li.innerHTML = `
-      <button class="play" aria-label="Play ${tr.title}">${ICON_PLAY}</button>
-      <div class="meta">
-        <div class="row"><span class="t"></span><span class="time">0:00</span></div>
-        <div class="n"></div>
-        <div class="bar" role="presentation"><span></span></div>
-      </div>`;
-    li.querySelector('.t').textContent = tr.title;
-    li.querySelector('.n').textContent = tr.note;
-    li.querySelector('.play').addEventListener('click', () => toggle(i));
-    li.querySelector('.bar').addEventListener('click', e => {
-      if (i !== current || !isFinite(player.duration)) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      player.currentTime = ((e.clientX - r.left) / r.width) * player.duration;
-    });
-    // Show each track's length up front
-    const probe = new Audio();
-    probe.preload = 'metadata';
-    probe.src = tr.src;
-    probe.addEventListener('loadedmetadata', () => { li.querySelector('.time').textContent = fmt(probe.duration); });
-    list.appendChild(li);
-  });
-  const rows = [...list.children];
+  document.getElementById('songTitle').textContent = SONG.title;
+  player.src = SONG.src;
+  btnPlay.innerHTML = ICON_PLAY;
 
-  function toggle(i) {
-    if (i === current) { player.paused ? player.play() : player.pause(); return; }
-    if (current >= 0) rows[current].querySelector('.bar span').style.width = '0';
-    current = i;
-    player.src = TRACKS[i].src;
-    player.play().catch(() => {});
+  // Tape winds from the left reel to the right as the song plays
+  function setTape(p) {
+    const min = 108, max = 200;
+    tapeL.style.width = `${max - (max - min) * p}%`;
+    tapeR.style.width = `${min + (max - min) * p}%`;
   }
-  function paint() {
-    rows.forEach((li, i) => {
-      const playing = i === current && !player.paused;
-      li.classList.toggle('active', i === current);
-      li.querySelector('.play').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-      li.querySelector('.play').setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${TRACKS[i].title}`);
-    });
+  function paintTime() {
+    const d = player.duration;
+    const p = isFinite(d) && d > 0 ? player.currentTime / d : 0;
+    if (!seeking) {
+      seek.value = Math.round(p * 1000);
+      tCur.textContent = fmt(player.currentTime);
+      setTape(p);
+    }
+    seek.style.setProperty('--p', `${seek.value / 10}%`);
   }
-  player.addEventListener('play', paint);
-  player.addEventListener('pause', paint);
-  player.addEventListener('timeupdate', () => {
-    if (current < 0 || !player.duration) return;
-    const li = rows[current];
-    li.querySelector('.bar span').style.width = `${(player.currentTime / player.duration) * 100}%`;
-    li.querySelector('.time').textContent = fmt(player.currentTime);
+  function paintPlay() {
+    const playing = !player.paused;
+    deck.classList.toggle('playing', playing);
+    btnPlay.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    btnPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  }
+  function togglePlay() {
+    if (player.paused) { songStatus.textContent = ''; player.play().catch(() => {}); }
+    else player.pause();
+  }
+  function skip(sec) {
+    if (!isFinite(player.duration)) return;
+    player.currentTime = Math.min(Math.max(0, player.currentTime + sec), Math.max(0, player.duration - .25));
+    paintTime();
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  document.getElementById('btnBack').addEventListener('click', () => skip(-10));
+  document.getElementById('btnFwd').addEventListener('click', () => skip(10));
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    player.currentTime = 0;
+    paintTime();
+    if (player.paused) togglePlay();
   });
+  btnLoop.addEventListener('click', () => {
+    player.loop = !player.loop;
+    btnLoop.setAttribute('aria-pressed', String(player.loop));
+    songStatus.textContent = player.loop ? 'Repeat is on' : 'Repeat is off';
+  });
+
+  seek.addEventListener('input', () => {
+    seeking = true;
+    const p = seek.value / 1000;
+    seek.style.setProperty('--p', `${p * 100}%`);
+    if (isFinite(player.duration)) tCur.textContent = fmt(p * player.duration);
+    setTape(p);
+  });
+  seek.addEventListener('change', () => {
+    if (isFinite(player.duration)) player.currentTime = (seek.value / 1000) * player.duration;
+    seeking = false;
+  });
+
+  player.addEventListener('loadedmetadata', () => { tDur.textContent = fmt(player.duration); paintTime(); });
+  player.addEventListener('timeupdate', paintTime);
+  player.addEventListener('play', paintPlay);
+  player.addEventListener('pause', paintPlay);
+  player.addEventListener('waiting', () => { songStatus.textContent = 'Loading…'; });
+  player.addEventListener('playing', () => { songStatus.textContent = ''; });
   player.addEventListener('ended', () => {
-    rows[current].querySelector('.time').textContent = fmt(player.duration);
-    if (current < TRACKS.length - 1) toggle(current + 1);
-    else paint();
+    paintPlay();
+    songStatus.textContent = 'That’s the end. Press play to hear it again.';
   });
   player.addEventListener('error', () => {
-    if (current >= 0) rows[current].querySelector('.n').textContent = 'Couldn’t load this track. Check the file name.';
+    songStatus.textContent = 'Couldn’t load the song. Check the file name in the SONG setting.';
   });
+
+  // Space bar plays/pauses while the player is open
+  addEventListener('keydown', e => {
+    if (vault.hidden || vaultMusic.hidden || e.code !== 'Space') return;
+    if (['INPUT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) return;
+    e.preventDefault();
+    togglePlay();
+  });
+
+  // Lock-screen and headphone controls on phones
+  if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: SONG.title,
+      artist: SONG.note,
+      artwork: [{ src: 'assets/alisha.webp', sizes: '800x879', type: 'image/webp' }],
+    });
+    [
+      ['play', () => player.play()],
+      ['pause', () => player.pause()],
+      ['seekbackward', () => skip(-10)],
+      ['seekforward', () => skip(10)],
+      ['seekto', d => { player.currentTime = d.seekTime; paintTime(); }],
+    ].forEach(([action, fn]) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch (err) {} });
+  }
+  setTape(0);
 
   // ---- Reveal on scroll ----
   const io = new IntersectionObserver(entries => {
